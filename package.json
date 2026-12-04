@@ -1,0 +1,19 @@
+{
+  "name": "issue-triage",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "seed": "bun scripts/seed-github.ts",
+    "ingest": "bun src/ingest.ts",
+    "embed": "bun src/embed.ts",
+    "search": "bun src/search-cli.ts",
+    "triage": "bun src/triage-cli.ts",
+    "eval": "bun src/eval.ts",
+    "serve": "bun --hot src/server.ts"
+  },
+  "devDependencies": { "@types/bun": "latest" },
+  "peerDependencies": { "typescript": "^5" },
+  "dependencies": { "openai": "^7.45.1", "zod": "^4.0.0" }
+}

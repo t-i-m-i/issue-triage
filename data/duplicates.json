@@ -1,0 +1,9 @@
+{
+  "_comment": "Ground truth for evals. Key = title of the later (duplicate) issue, value = title of the original it duplicates. Resolved to issue numbers at eval time, so it does not depend on creation order.",
+  "Same job processed twice after a crash": "Jobs run twice when a worker restarts mid-job",
+  "Can we have job priorities please?": "Support priority levels for jobs",
+  "Process never exits after calling queue.close()": "`queue.close()` hangs when a job is still running",
+  "Can several workers share the same SQLite file?": "Is tinyq safe to use with multiple worker processes?",
+  "RAM usage keeps increasing with scheduled recurring jobs": "Memory leak when scheduling repeatable jobs",
+  "Add a timeout so stuck jobs get killed": "Allow job timeouts"
+}

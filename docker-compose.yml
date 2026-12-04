@@ -1,0 +1,10 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    ports: ["5433:5432"]   # 5433 so it does not clash with a local Postgres
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: triage
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:
