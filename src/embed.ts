@@ -1,7 +1,9 @@
 // Embeds every issue that has no vector yet. Safe to re-run: it only does missing work.
 // Usage: bun run embed
 import { sql, toVector } from "./db";
-import { EMBED_MODEL, embed } from "./llm";
+import { EMBED_MODEL } from "./config";
+import { migrate } from "./db";
+import { embed } from "./llm";
 
 const BATCH = 16;
 
@@ -11,6 +13,9 @@ export const issueText = (i: { title: string; body: string }) => `${i.title}\n\n
 
 // Rows embedded with a different model are stale too: vectors from two models
 // live in different spaces and must never be compared.
+// Also resizes the vector column if the model changed (see migrate).
+await migrate();
+
 const todo = await sql`
   SELECT number, title, body FROM issues
   WHERE embedding IS NULL OR embedded_model IS DISTINCT FROM ${EMBED_MODEL}

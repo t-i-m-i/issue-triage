@@ -1,7 +1,7 @@
 import OpenAI from "openai";
+import { EMBED_MODEL, EMBED_PROVIDER } from "./config";
 
-export const CHAT_MODEL = process.env.CHAT_MODEL ?? "poolside/laguna-s-2.1:free";
-export const EMBED_MODEL = process.env.EMBED_MODEL ?? "nvidia/nemotron-3.5-embed-1b:free";
+export const CHAT_MODEL = process.env.CHAT_MODEL ?? "nvidia/nemotron-3.5-lightning:free";
 
 // Same setup as tiny-agent: OpenAI SDK pointed at OpenRouter.
 export const client = new OpenAI({
@@ -17,7 +17,9 @@ export async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> 
       return await fn();
     } catch (err) {
       const status = (err as { status?: number }).status ?? 0;
-      const retryable = status === 429 || status >= 500;
+      // A daily quota will not recover in seconds, so do not burn retries on it.
+      const dailyQuota = err instanceof Error && err.message.includes("per-day");
+      const retryable = (status === 429 && !dailyQuota) || status >= 500;
       if (!retryable || attempt >= tries) throw err;
       const wait = 1000 * 2 ** attempt;
       console.warn(`  ${status}, retrying in ${wait}ms (attempt ${attempt}/${tries - 1})`);
@@ -26,8 +28,30 @@ export async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> 
   }
 }
 
+// bge models are trained so that a short search query matches longer passages
+// better with this prefix in front. Documents (and issue-vs-issue comparisons)
+// get no prefix.
+const BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
+
+// The local model is loaded once, on first use. The first ever run downloads
+// ~35 MB of weights into a cache folder; after that it works offline.
+let localPipeline: Promise<(t: string[], o: object) => Promise<{ tolist(): number[][] }>> | undefined;
+function getLocal() {
+  localPipeline ??= import("@huggingface/transformers").then(
+    ({ pipeline }) => pipeline("feature-extraction", EMBED_MODEL, { dtype: "q8" }) as never,
+  );
+  return localPipeline;
+}
+
 // Turns texts into vectors. Order of the output matches the input.
-export async function embed(texts: string[]): Promise<number[][]> {
+// kind "query" = a short human search phrase; "document" = anything stored or compared like a document.
+export async function embed(texts: string[], kind: "query" | "document" = "document"): Promise<number[][]> {
+  if (EMBED_PROVIDER === "local") {
+    const input = kind === "query" ? texts.map((t) => BGE_QUERY_PREFIX + t) : texts;
+    const extractor = await getLocal();
+    // mean pooling = average the token vectors; normalize = scale to length 1 (cosine-ready)
+    return (await extractor(input, { pooling: "mean", normalize: true })).tolist();
+  }
   const res = await withRetry(() =>
     client.embeddings.create({ model: EMBED_MODEL, input: texts, encoding_format: "float" }),
   );

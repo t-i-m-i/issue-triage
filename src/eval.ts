@@ -44,11 +44,11 @@ for (const model of models) {
       console.log(`  #${c.row.number} FAILED: ${err instanceof Error ? err.message : err}`);
     }
   }
-  const n = cases.length - failed || 1;
+  const n = cases.length - failed || 1; // score only what actually ran
   console.log(`\n${model}`);
-  console.log(`  label accuracy:     ${labelOk}/${cases.length}`);
-  console.log(`  duplicate accuracy: ${dupOk}/${cases.length}`);
-  console.log(`  failed calls:       ${failed}`);
+  console.log(`  label accuracy:     ${labelOk}/${n}`);
+  console.log(`  duplicate accuracy: ${dupOk}/${n}`);
+  console.log(`  failed calls:       ${failed} (not scored)`);
   console.log(`  avg latency:        ${Math.round(ms / n)}ms`);
   console.log(`  total tokens/cost:  ${tokens} / $${cost.toFixed(5)}\n`);
 }

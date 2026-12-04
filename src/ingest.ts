@@ -37,7 +37,7 @@ for (let page = 1; ; page++) {
     // if only labels/state changed, keep it (embeddings cost time and quota).
     await sql`
       INSERT INTO issues (number, title, body, state, labels, url)
-      VALUES (${i.number}, ${i.title}, ${i.body ?? ""}, ${i.state}, ${JSON.stringify(labels)}::jsonb, ${i.html_url})
+      VALUES (${i.number}, ${i.title}, ${i.body ?? ""}, ${i.state}, ${JSON.stringify(labels)}::text::jsonb, ${i.html_url})
       ON CONFLICT (number) DO UPDATE SET
         state = EXCLUDED.state,
         labels = EXCLUDED.labels,

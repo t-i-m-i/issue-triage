@@ -10,7 +10,7 @@ Bun.serve({
     "/api/search": async (req) => {
       const q = new URL(req.url).searchParams.get("q")?.trim();
       if (!q) return Response.json({ error: "missing q" }, { status: 400 });
-      return Response.json(await searchSimilar(q, { k: 8 }));
+      return Response.json(await searchSimilar(q, { k: 8, asQuery: true }));
     },
     "/api/triage": {
       POST: async (req) => {

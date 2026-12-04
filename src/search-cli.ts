@@ -8,7 +8,7 @@ if (!query) {
   process.exit(1);
 }
 
-for (const h of await searchSimilar(query, { k: 5 })) {
+for (const h of await searchSimilar(query, { k: 5, asQuery: true })) {
   console.log(`${h.similarity.toFixed(3)}  #${h.number} [${h.labels.join(",")}] ${h.title}`);
 }
 await sql.close();
