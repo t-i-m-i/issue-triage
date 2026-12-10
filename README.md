@@ -32,9 +32,50 @@ other example queries to test: "stop accepting new jobs temporarily", "installin
 
 ### **triage** 
 Labels a new issue and flags a likely duplicate, using the similar issues as context.
+It finds the 5 most similar stored issues (the same vector search as above), shows them to a chat model, and asks for a
+JSON verdict. The verdict is validated, and the call is retried if the model answers badly.
+
+Example result:
+```sh
+bun run triage "Scheduler task processed again after deploy" "During our deploy the worker was killed halfway through a task. When the new version started, that same task ran again and the customer got a second invoice."
+
+Similar issues:
+  0.756  #1 [bug] Jobs run twice when a worker restarts mid-job
+  0.686  #17 [bug] Same job processed twice after a crash
+  0.662  #21 [bug] RAM usage keeps increasing with scheduled recurring jobs
+  0.651  #10 [bug] `queue.close()` hangs when a job is still running
+  0.632  #22 [feature] Add a timeout so stuck jobs get killed
+
+Verdict: {
+  label: "bug",
+  confidence: 0.95,
+  duplicate_of: 1,
+  summary: "A task partially processed before a deploy runs again after the new worker starts, causing a duplicate invoice.",
+}
+
+8245ms, 571+572 tokens, $0.000000, 1 attempt(s)
+```
 
 ### **eval** 
 Runs triage over a labelled set and reports label accuracy, duplicate accuracy, latency and cost per model.
+Each case only sees the issues that existed when it was filed, and the ground truth is in `data/`.
+
+Example result (all 30 mocked issues, free model, local embeddings):
+```sh
+bun run eval
+30 cases, models: nvidia/nemotron-3.5-lightning:free
+
+  #27 label: expected bug, got docs  (Date objects in the payload turn into strings)
+
+nvidia/nemotron-3.5-lightning:free
+  label accuracy:     29/30
+  duplicate accuracy: 30/30
+  failed calls:       0 (not scored)
+  avg latency:        9696ms
+  total tokens/cost:  45881 / $0.00000
+```
+The one miss is a fair disagreement: the issue asks to "either revive dates or warn about it", so `docs` is defensible.
+Use `--models a,b` to compare models and `--limit N` to run fewer cases.
 
 ## Setup
 

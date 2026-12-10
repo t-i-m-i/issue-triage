@@ -66,8 +66,19 @@ text is truncated, which fits the one-vector-per-issue design.
   | stop accepting new jobs temporarily | #28 Pause and resume a queue (0.660) |
   | installing the package fails | #29 Installation section has the wrong package name (0.660) |
 
-## Not verified yet
+## Verification (2026-12-10)
 
-Triage and eval have not been re-run with the new embeddings, because the daily chat quota was used up. The earlier
-eval numbers (23/23 labels, 22/23 duplicates on the 23 cases that completed) came from the hosted embedder and no
-longer apply.
+After the daily chat quota reset, triage and eval were run with the local embeddings
+(`nvidia/nemotron-3.5-lightning:free` as the chat model, all 30 issues):
+
+| | Hosted embeddings (earlier run, stopped by the quota after 23 cases) | Local embeddings |
+|---|---|---|
+| Label accuracy | 23/23 | 29/30 |
+| Duplicate accuracy | 22/23 | 30/30 |
+| Failed calls | 7 (quota) | 0 |
+| Average latency | 9437 ms | 9696 ms |
+
+The runs are not directly comparable: the earlier one covered 23 of the 30 cases, so the numbers show that the small
+local model is good enough for this data set, not that it is better. The single label miss (#27, expected `bug`, got
+`docs`) is an ambiguous issue. In the triage example, the local embeddings also ranked the original issue (#1) above its
+duplicate (#17), so the model pointed at the original.
